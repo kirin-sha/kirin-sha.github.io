@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Xの投稿を追加する（管理用）</title>
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+.admin{max-width:640px;margin:0 auto;padding:32px 20px;display:flex;flex-direction:column;gap:16px}
+.admin h1{font-size:22px;margin:0}
+.admin form{display:flex;flex-direction:column;gap:10px}
+.admin input{font:16px/1.5 inherit;padding:12px;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--ink);width:100%}
+.admin .row{display:flex;gap:8px;flex-wrap:wrap}
+.admin button{font:500 15px inherit;padding:12px 20px;min-height:44px;border-radius:8px;border:1px solid var(--accent);cursor:pointer}
+.admin .add{background:var(--accent);color:#fff}
+.admin .remove{background:var(--card);color:var(--accent)}
+.admin .msg{margin:0;font-size:14px;color:var(--muted)}
+.admin .err{color:#B42318}
+.admin ol{margin:0;padding-left:20px;font-size:14px}
+</style>
+</head>
+<body>
+<main class="admin">
+  <h1>Xの投稿を追加する</h1>
+  <p class="msg">Xの投稿のリンクを貼って「追加」を押すと、GitHubの投稿画面（Issue）が開きます。GitHubで「Submit new issue」を押すと、1分ほどでトップページのXの欄に載ります。トップページに出るのは新しい順に5件です。</p>
+  <form id="f">
+    <label for="url">Xの投稿のリンク</label>
+    <input id="url" type="url" inputmode="url" placeholder="https://x.com/kirinsha_keycap/status/..." required>
+    <div class="row">
+      <button class="add" type="submit" data-act="add">追加</button>
+      <button class="remove" type="submit" data-act="remove">外す</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </form>
+  <p class="msg">使えるのは @kirinsha_keycap の投稿だけです。GitHubで送信できるのは kirin-sha のアカウントだけで、ほかの人が送ったものは載りません。</p>
+  <p class="msg"><a href="./">トップページに戻る</a></p>
+</main>
+<script>
+{
+  const REPO = 'kirin-sha/kirin-sha.github.io';
+  const form = document.getElementById('f');
+  const msg = document.getElementById('msg');
+  let act = 'add';
+  form.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { act = b.dataset.act; }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const raw = document.getElementById('url').value.trim();
+    const m = raw.match(/^https:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/kirinsha_keycap\/status\/(\d+)/i);
+    if (!m) {
+      msg.textContent = '@kirinsha_keycap の投稿のリンク（https://x.com/kirinsha_keycap/status/数字）を貼ってください。';
+      msg.className = 'msg err';
+      return;
+    }
+    const url = `https://x.com/kirinsha_keycap/status/${m[1]}`;
+    const title = act === 'add' ? 'X投稿を追加' : 'X投稿を外す';
+    const q = new URLSearchParams({ title, body: url });
+    msg.textContent = 'GitHubの画面を開きました。「Submit new issue」を押してください。';
+    msg.className = 'msg';
+    location.href = `https://github.com/${REPO}/issues/new?${q.toString()}`;
+  });
+}
+</script>
+</body>
+</html>

@@ -27,17 +27,24 @@
 
 ## Xの投稿
 
-HPに載せたいXの投稿のURLを、`data/x_posts.json` の `posts` に書きます（上から5件まで表示されます）。
+トップページのXの欄には、`data/x_posts.json` の先頭5件が1件ずつ埋め込まれます。Xの公式のタイムライン埋め込みは、Xにログインしていない人には表示されないため使っていません。
 
-```json
-{
-  "posts": [
-    "https://x.com/kirinsha_keycap/status/1234567890123456789"
-  ]
-}
-```
+### 投稿を追加する・外す
 
-Xの公式のタイムライン埋め込みは、Xにログインしていない人には表示されないため使っていません。1件ずつの投稿の埋め込みは、ログインしていない人にも表示されます。
+1. 管理用ページ https://kirin-sha.github.io/admin.html を開き、Xの投稿のリンクを貼って「追加」（または「外す」）を押します。
+2. GitHubのIssue作成画面が開くので「Submit new issue」を押します。
+3. GitHub Actions（`.github/workflows/x-post-from-issue.yml`）が `data/x_posts.json` を書き換え、Issueに結果を書いて閉じます。1分ほどでトップページに反映されます。
+
+処理されるのは、kirin-sha のアカウントが開いた、タイトルが「X投稿を追加」「X投稿を外す」のIssueだけです。
+
+### iPhoneのショートカット
+
+Xアプリの共有メニューから、管理用ページを開かずにIssue作成画面を開けます。
+
+1. ショートカットアプリで新規ショートカットを作り、「共有シートに表示」をオンにします（受け取る種類は「URL」と「テキスト」）。
+2. 「テキストをURLエンコード」を追加し、入力を「ショートカットの入力」にします。
+3. 「URL」を追加し、`https://github.com/kirin-sha/kirin-sha.github.io/issues/new?title=X%E6%8A%95%E7%A8%BF%E3%82%92%E8%BF%BD%E5%8A%A0&body=` の後ろに「URLエンコードされたテキスト」を入れます。
+4. 「URLを開く」を追加します。
 
 ## 手元で確認する
 
