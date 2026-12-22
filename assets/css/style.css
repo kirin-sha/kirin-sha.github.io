@@ -45,6 +45,9 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .linkcard{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:500}
 .linkcard:hover{border-color:var(--coral);background:#FFF7F8}
 .linkcard small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.linkcard.has-thumb{display:flex;gap:12px;align-items:center}
+.linkcard .thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:var(--bg)}
+.lc-text{min-width:0}
 .empty{color:var(--muted);font-size:14px;padding:12px 0}
 
 .side{display:flex;flex-direction:column;gap:12px}

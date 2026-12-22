@@ -6,11 +6,13 @@
   const jpDate = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? `${Number(m[2])}月${Number(m[3])}日` : ''; };
   const getJSON = (path) => fetch(path, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 
-  const linkcard = (title, url) => (safeUrl(url)
-    ? `<a class="linkcard" href="${esc(url)}">${esc(title)}<small>${esc(host(url))}</small></a>`
+  // 画像は週1回の読み込みで取ったURLを使い、元のサイトから直接表示する。読めないときは画像を外して文字だけにする
+  const thumb = (img) => (safeUrl(img) ? `<img class="thumb" src="${esc(img)}" alt="" loading="lazy" decoding="async">` : '');
+  const linkcard = (title, url, img) => (safeUrl(url)
+    ? `<a class="linkcard${safeUrl(img) ? ' has-thumb' : ''}" href="${esc(url)}">${thumb(img)}<span class="lc-text">${esc(title)}<small>${esc(host(url))}</small></span></a>`
     : `<div class="linkcard">${esc(title)}</div>`);
 
-  const post = ({ kind, label, date, text, image, imageAlt, title, url, links, pinned }) => `
+  const post = ({ kind, label, date, text, image, imageAlt, title, url, links, pinned, thumbImg }) => `
     <article class="post" data-k="${kind}">
       <img class="av" src="assets/img/logo.svg" alt="">
       <div class="pbody">
@@ -18,7 +20,7 @@
         <div class="pmeta"><b>キリン舎</b> · ${esc(label)}${date ? ` · ${esc(jpDate(date))}` : ''}</div>
         ${text ? `<p>${esc(text)}</p>` : ''}
         ${image ? `<img class="shot" src="${esc(image)}" alt="${esc(imageAlt)}" loading="lazy">` : ''}
-        ${links ? links.map((l) => linkcard(l.title, l.url)).join('') : linkcard(title, url)}
+        ${links ? links.map((l) => linkcard(l.title, l.url)).join('') : linkcard(title, url, thumbImg)}
       </div>
     </article>`;
 
@@ -45,7 +47,7 @@
       ['booth', 'shop', 'BOOTH', 'BOOTHで販売しています。'],
     ];
     const dated = sources
-      .flatMap(([key, kind, label, text]) => (feeds?.[key] || []).slice(0, 5).map((it) => ({ kind, label, text, ...it })))
+      .flatMap(([key, kind, label, text]) => (feeds?.[key] || []).slice(0, 5).map((it) => ({ kind, label, text, title: it.title, url: it.url, date: it.date, thumbImg: it.image })))
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     dated.forEach((it) => posts.push(post(it)));
 
@@ -53,6 +55,10 @@
 
     const feed = document.getElementById('feed');
     feed.innerHTML = posts.join('') || '<p class="empty">投稿を読み込めませんでした。</p>';
+    feed.querySelectorAll('img.thumb').forEach((img) => img.addEventListener('error', () => {
+      img.closest('.linkcard')?.classList.remove('has-thumb');
+      img.remove();
+    }));
     // 投稿があるフィードのタブだけを表示する
     sources.forEach(([key, kind]) => {
       const tab = document.querySelector(`.tabs [data-f="${kind}"]`);

@@ -28,6 +28,7 @@ BOOTH_ITEMS = "https://kirinsha.booth.pm/items"
 BOOTH_URL_RE = re.compile(r'"shop_item_url":"(https://kirinsha\.booth\.pm/items/\d+)"')
 # 商品の名前は shop_item_url より前の "name":"…","price": にある（product_name は途中で切れている）
 BOOTH_NAME_RE = re.compile(r'"name":"((?:[^"\\]|\\.)*)","price":')
+BOOTH_THUMB_RE = re.compile(r'"thumbnail_image_urls":\["(https://booth\.pximg\.net/[^"]+)"')
 # Substackの /feed が読めないときに通す中継（https://rss2json.com/docs）
 RELAY = "https://api.rss2json.com/v1/api.json?rss_url="
 SUBSTACK_PREFIX = "https://kirinsha.substack.com/"
@@ -35,6 +36,22 @@ LIMIT = 5
 OUT = Path(__file__).resolve().parent.parent / "data" / "feeds.json"
 JST = timezone(timedelta(hours=9))
 ATOM = "{http://www.w3.org/2005/Atom}"
+MEDIA = "{http://search.yahoo.com/mrss/}"
+# 画像のURLは、各サイトの画像用のホストのものだけを残す（HPでは元のサイトから直接表示する）
+IMAGE_HOSTS = (
+    "cdn-ak.f.st-hatena.com", "cdn-image.st-hatena.com",  # はてなブログ
+    "assets.st-note.com",  # note
+    "substackcdn.com", "substack-post-media.s3.amazonaws.com",  # Substack
+    "booth.pximg.net",  # BOOTH
+)
+
+
+def safe_image(url):
+    url = (url or "").strip()
+    if not url.startswith("https://"):
+        return ""
+    host = urllib.parse.urlsplit(url).hostname or ""
+    return url if any(host == h or host.endswith("." + h) for h in IMAGE_HOSTS) else ""
 
 
 def parse_date(text):
@@ -68,8 +85,9 @@ def read_via_relay(feed_url):
         link = (i.get("link") or "").strip()
         pub = (i.get("pubDate") or "").strip()
         date = parse_date(pub.replace(" ", "T") + "+00:00") if pub else ""
+        image = safe_image(i.get("thumbnail") or (i.get("enclosure") or {}).get("link"))
         if title and link.startswith(SUBSTACK_PREFIX):  # Substackの記事のURLだけを残す
-            items.append({"title": title, "url": link, "date": date})
+            items.append({"title": title, "url": link, "date": date, "image": image})
     return items[:LIMIT]
 
 
@@ -86,12 +104,13 @@ def read_booth(old_items):
         if not names or url in seen:
             continue
         title = json.loads('"' + names[-1] + '"').strip()
+        thumbs = BOOTH_THUMB_RE.findall(text, max(0, m.start() - 4000), m.start())
         if not title:
             continue
         seen.add(url)
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
-        items.append({"title": title, "url": url, "date": date})
+        items.append({"title": title, "url": url, "date": date, "image": safe_image(thumbs[-1]) if thumbs else ""})
     return items[:LIMIT]
 
 
@@ -100,10 +119,12 @@ def read_feed(url):
     items = []
     if root.tag == ATOM + "feed":  # Atom（はてなブログの /feed）
         for e in root.findall(ATOM + "entry"):
-            link = ""
+            link, image = "", ""
             for l in e.findall(ATOM + "link"):
                 if l.get("rel", "alternate") == "alternate":
                     link = l.get("href", "")
+                elif l.get("rel") == "enclosure" and (l.get("type") or "").startswith("image/"):
+                    image = image or safe_image(l.get("href"))
             # はてなブログは記事のURLに公開日が入っているので、それを使う（更新日に引きずられない）
             m = re.search(r"/entry/(\d{4})/(\d{2})/(\d{2})/", link)
             date = f"{m[1]}-{m[2]}-{m[3]}" if m else parse_date(e.findtext(ATOM + "published") or e.findtext(ATOM + "updated"))
@@ -111,13 +132,23 @@ def read_feed(url):
                 "title": (e.findtext(ATOM + "title") or "").strip(),
                 "url": link,
                 "date": date,
+                "image": image,
             })
     else:  # RSS 2.0（note、Substack）
         for i in root.iter("item"):
+            image = safe_image(i.findtext(MEDIA + "thumbnail"))
+            if not image:
+                for tag in (MEDIA + "thumbnail", MEDIA + "content", "enclosure"):
+                    el = i.find(tag)
+                    if el is not None and (tag != "enclosure" or (el.get("type") or "").startswith("image/")):
+                        image = safe_image(el.get("url"))
+                    if image:
+                        break
             items.append({
                 "title": (i.findtext("title") or "").strip(),
                 "url": (i.findtext("link") or "").strip(),
                 "date": parse_date(i.findtext("pubDate")),
+                "image": image,
             })
     return [it for it in items if it["title"] and it["url"].startswith("https://")][:LIMIT]
 
