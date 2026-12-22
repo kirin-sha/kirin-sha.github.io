@@ -1,0 +1,25 @@
+{
+  "feature": {
+    "title": "BareBandLP BLUES",
+    "desc": "キリン舎の自作キーボード。PCB、ケース、ファームウェア、ビルドガイドまで、設計データをすべて公開しています。",
+    "image": "assets/img/bblp-blues.jpg",
+    "url": "https://kirin-sha.github.io/keyboard_public/BareBandLP_BLUES/00_Document/BBLP_BLUES_index.html"
+  },
+  "works": [
+    {
+      "title": "BareBandLP BLUES 紹介ページ",
+      "desc": "キーボードの紹介",
+      "url": "https://kirin-sha.github.io/keyboard_public/BareBandLP_BLUES/00_Document/BBLP_BLUES_index.html"
+    },
+    {
+      "title": "BareBandLP BLUES ビルドガイド",
+      "desc": "組み立て方",
+      "url": "https://kirin-sha.github.io/keyboard_public/BareBandLP_BLUES/00_Document/BBLP_BLUES_guide.html"
+    },
+    {
+      "title": "設計データ（keyboard_public）",
+      "desc": "GitHubで公開しているデータ一式",
+      "url": "https://github.com/kirin-sha/keyboard_public"
+    }
+  ]
+}

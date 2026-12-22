@@ -1,0 +1,55 @@
+:root{
+  --bg:#F4F3F5; --card:#FFFFFF; --line:#E3E1E6; --line2:#D5D2D9;
+  --ink:#1E1F23; --muted:#5E6068; --accent:#B8356A; --accent-dark:#8E2350; --soft:#FCE7EF;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent);text-decoration:none}
+a:hover{color:var(--accent-dark);text-decoration:underline}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:32px 20px;display:flex;flex-direction:column;gap:20px}
+
+.profile{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.logo{width:84px;height:84px;border-radius:50%;flex:none}
+.who{flex:1 1 320px}
+.who h1{margin:0;font-size:28px;line-height:1.3}
+.handle{font:500 14px "JetBrains Mono",monospace;color:var(--muted)}
+.who p{margin:4px 0 0;color:#3A3C42}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{padding:10px 16px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h2{margin:0;font-size:16px}
+.tag{font:500 12px "JetBrains Mono",monospace;color:var(--accent)}
+.feature{grid-column:span 2}
+.diary{grid-row:span 2}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.list .date{color:var(--muted);font-size:12px;margin-left:6px}
+.sub,.note{margin:0;color:var(--muted);font-size:13px}
+.more{font-size:13px;margin-top:auto}
+
+.photo{width:100%;aspect-ratio:16/9;border-radius:10px;background:var(--soft);object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+.feature-title{font-size:20px;font-weight:700;color:var(--ink)}
+.feature a:hover .feature-title{color:var(--accent)}
+
+.x-embed{min-height:120px}
+.x-fallback{margin:0;padding:12px;background:var(--bg);border-radius:10px;color:var(--muted);font-size:13px}
+
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;padding-top:8px}
+
+@media (max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .diary{grid-row:auto}
+}
+@media (max-width:600px){
+  .wrap{padding:20px 16px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .feature{grid-column:auto}
+  .logo{width:64px;height:64px}
+  .who h1{font-size:22px}
+  .links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
+  .links a{justify-content:center;padding:10px 0}
+  /* スマホでは キーボード → 週報 → X の順に並べる */
+  #keyboard{order:1}#weekly{order:2}#diary{order:3}#works{order:4}#english{order:5}#more-links{order:6}
+}
