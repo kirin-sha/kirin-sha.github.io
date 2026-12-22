@@ -1,4 +1,5 @@
 {
+  "keyboards": 1,
   "feature": {
     "title": "BareBandLP BLUES",
     "desc": "キリン舎の自作キーボード。PCB、ケース、ファームウェア、ビルドガイドまで、設計データをすべて公開しています。",

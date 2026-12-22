@@ -1,49 +1,70 @@
+/* 色はロゴのピンク・赤・黄色・黒から取っています */
 :root{
-  --bg:#F4F3F5; --card:#FFFFFF; --line:#E3E1E6; --line2:#D5D2D9;
-  --ink:#1E1F23; --muted:#5E6068; --accent:#B8356A; --accent-dark:#8E2350; --soft:#FCE7EF;
+  --bg:#F5F3F6; --card:#FFFFFF; --line:#E6E2E8; --line2:#DDD8E0;
+  --ink:#1E1F23; --muted:#6C6E75; --black:#262626; --coral:#FF8080; --pink:#FAC9D1; --link:#B23A48;
 }
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
-a{color:var(--accent);text-decoration:none}
-a:hover{color:var(--accent-dark);text-decoration:underline}
-a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.wrap{max-width:1120px;margin:0 auto;padding:32px 20px;display:flex;flex-direction:column;gap:20px}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offset:2px;border-radius:6px}
 
-.profile{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
-.logo{width:84px;height:84px;border-radius:50%;flex:none}
-.who{flex:1 1 320px}
-.who h1{margin:0;font-size:28px;line-height:1.3}
-.handle{font:500 14px "JetBrains Mono",monospace;color:var(--muted)}
-.who p{margin:4px 0 0;color:#3A3C42}
-.links{display:flex;gap:8px;flex-wrap:wrap}
-.links a{padding:10px 16px;border:1px solid var(--line2);border-radius:8px;background:var(--card);font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+.cover{height:240px;overflow:hidden;position:relative;background:var(--pink)}
+.cover img{width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block}
+.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.18))}
+.inner{max-width:1000px;margin:0 auto;padding:0 24px 32px}
 
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.card h2{margin:0;font-size:16px}
-.tag{font:500 12px "JetBrains Mono",monospace;color:var(--accent)}
-.feature{grid-column:span 2}
-.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
-.list .date{color:var(--muted);font-size:12px;margin-left:6px}
-.sub,.note{margin:0;color:var(--muted);font-size:13px}
-.more{font-size:13px;margin-top:auto}
+.prof-top{display:flex;gap:16px;align-items:flex-end;margin-top:-52px;position:relative;flex-wrap:wrap}
+.avatar{width:112px;height:112px;border-radius:50%;background:#fff;border:5px solid var(--bg);padding:4px;flex:none}
+.chips{margin-left:auto;display:flex;gap:8px;padding-bottom:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line2);font-size:14px;font-weight:500}
+.chip:hover{border-color:var(--coral)}
+.chip.main{background:var(--black);color:#fff;border-color:var(--black)}
+.prof h1{margin:10px 0 0;font-size:26px;line-height:1.3}
+.handle{font:500 13px "JetBrains Mono",monospace;color:var(--muted)}
+.bio{margin:6px 0 0;font-size:15px}
+.stats{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.stats b{color:var(--ink)}
 
-.photo{width:100%;aspect-ratio:16/9;border-radius:10px;background:var(--soft);object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
-.feature-title{font-size:20px;font-weight:700;color:var(--ink)}
-.feature a:hover .feature-title{color:var(--accent)}
+.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line2);overflow-x:auto}
+.tabs button{appearance:none;background:none;border:0;font:inherit;font-size:14px;padding:10px 14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;min-height:44px}
+.tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-color:var(--coral)}
+.tabs button[hidden]{display:none}
 
+.body{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px;margin-top:16px;align-items:start}
+.feed{display:flex;flex-direction:column;gap:12px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;gap:12px}
+.post[hidden]{display:none}
+.post .av{width:40px;height:40px;border-radius:50%;flex:none}
+.pbody{display:flex;flex-direction:column;gap:6px;flex:1}
+.pin{font:500 11px "JetBrains Mono",monospace;color:var(--link)}
+.pmeta{font-size:13px;color:var(--muted)}
+.pmeta b{color:var(--ink)}
+.pbody p{margin:0;font-size:14px}
+.shot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;border:1px solid #EEE;display:block}
+.linkcard{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:500}
+.linkcard:hover{border-color:var(--coral);background:#FFF7F8}
+.linkcard small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
 
-.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;padding-top:8px}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.box h2{margin:0 0 8px;font-size:15px}
+.box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.box a{color:var(--link)}
+.box a:hover{text-decoration:underline}
 
-@media (max-width:900px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;padding-top:24px}
+
+@media (max-width:760px){
+  .body{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:600px){
-  .wrap{padding:20px 16px}
-  .grid{grid-template-columns:minmax(0,1fr)}
-  .feature{grid-column:auto}
-  .logo{width:64px;height:64px}
-  .who h1{font-size:22px}
-  .links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
-  .links a{justify-content:center;padding:10px 0}
+  .cover{height:140px}
+  .inner{padding:0 14px 24px}
+  .prof-top{margin-top:-38px}
+  .avatar{width:84px;height:84px;border-width:4px}
+  .chips{margin-left:0;width:100%;padding-bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .chip{justify-content:center;padding:0;font-size:13px}
+  .prof h1{font-size:22px}
+  .tabs button{padding:10px 10px}
 }

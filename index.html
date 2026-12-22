@@ -9,7 +9,8 @@
 <meta property="og:description" content="自作キーボードとキーキャップ、週報ブログをまとめたページです。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kirin-sha.github.io/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://kirin-sha.github.io/assets/img/bblp-blues.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@kirinsha_keycap">
 <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,62 +19,51 @@
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="profile">
-    <img class="logo" src="assets/img/logo.svg" alt="キリン舎のロゴ" width="84" height="84">
-    <div class="who">
-      <h1>キリン舎 <span class="handle">@kirinsha_keycap</span></h1>
-      <p>自作キーボードとキーキャップを作っています。週報を毎週更新しています。</p>
+<div class="cover"><img src="assets/img/bblp-blues.jpg" alt=""></div>
+<div class="inner">
+  <header class="prof">
+    <div class="prof-top">
+      <img class="avatar" src="assets/img/logo.svg" alt="キリン舎のロゴ" width="112" height="112">
+      <nav class="chips" aria-label="外部のページ">
+        <a class="chip main" href="https://x.com/kirinsha_keycap">X</a>
+        <a class="chip" href="https://github.com/kirin-sha">GitHub</a>
+        <a class="chip" href="https://kirinsha.booth.pm/">BOOTH</a>
+        <a class="chip" href="https://note.com/kirinsha_keycap/m/m09526c05eeb2">note</a>
+        <a class="chip" href="https://ko-fi.com/kirinsha">Ko-fi</a>
+      </nav>
     </div>
-    <nav class="links" aria-label="外部のページ">
-      <a href="https://x.com/kirinsha_keycap">X</a>
-      <a href="https://github.com/kirin-sha">GitHub</a>
-      <a href="https://kirinsha.booth.pm/">BOOTH</a>
-      <a href="https://note.com/kirinsha_keycap/m/m09526c05eeb2">note</a>
-      <a href="https://ko-fi.com/kirinsha">Ko-fi</a>
-    </nav>
+    <h1>キリン舎</h1>
+    <div class="handle">@kirinsha_keycap</div>
+    <p class="bio">自作キーボードとキーキャップを作っています。週報を毎週更新しています。</p>
+    <div class="stats" id="stats"></div>
   </header>
 
-  <main class="grid">
-    <section class="card feature" id="keyboard">
-      <span class="tag">#keyboard</span>
-      <div id="feature"></div>
-    </section>
+  <div class="tabs" role="tablist" aria-label="表示する投稿の種類">
+    <button type="button" role="tab" aria-selected="true" data-f="all">すべて</button>
+    <button type="button" role="tab" aria-selected="false" data-f="kb">キーボード</button>
+    <button type="button" role="tab" aria-selected="false" data-f="wk">週報</button>
+    <button type="button" role="tab" aria-selected="false" data-f="en" hidden>Shuho</button>
+  </div>
 
-
-    <section class="card" id="weekly">
-      <span class="tag">#weekly</span>
-      <h2>週報（キリン舎の備忘録）</h2>
-      <ul class="list" id="weekly-list"></ul>
-      <a class="more" href="https://kirinsha-report.hatenablog.com/">ブログを見る →</a>
-    </section>
-
-    <section class="card" id="works">
-      <span class="tag">#works</span>
-      <h2>公開しているキーボード</h2>
-      <ul class="list" id="works-list"></ul>
-    </section>
-
-    <section class="card" id="english">
-      <span class="tag">#english</span>
-      <h2>Shuho（Substack）</h2>
-      <p class="sub">キーボード設計の英語リンク集</p>
-      <ul class="list" id="shuho-list"></ul>
-      <a class="more" href="https://kirinsha.substack.com/">Substackを見る →</a>
-    </section>
-
-    <section class="card" id="more-links">
-      <span class="tag">#links</span>
-      <h2>ほかの場所</h2>
-      <ul class="list">
-        <li><a href="https://kirinsha-report.hatenablog.com/">週報（はてなブログ）</a></li>
-        <li><a href="https://kirinsha.substack.com/">Shuho（Substack・英語）</a></li>
-        <li><a href="https://note.com/kirinsha_keycap/m/m09526c05eeb2">note「キリン舎の週報: 精選版」</a></li>
-        <li><a href="https://kirinsha.booth.pm/">BOOTH</a></li>
-        <li><a href="https://ko-fi.com/kirinsha">Ko-fi</a></li>
-      </ul>
-    </section>
-  </main>
+  <div class="body">
+    <main class="feed" id="feed" aria-live="polite"></main>
+    <aside class="side">
+      <section class="box">
+        <h2>公開しているキーボード</h2>
+        <ul id="works-list"></ul>
+      </section>
+      <section class="box">
+        <h2>ほかの場所</h2>
+        <ul>
+          <li><a href="https://kirinsha-report.hatenablog.com/">週報（はてなブログ）</a></li>
+          <li><a href="https://kirinsha.substack.com/">Shuho（Substack・英語）</a></li>
+          <li><a href="https://note.com/kirinsha_keycap/m/m09526c05eeb2">note「キリン舎の週報: 精選版」</a></li>
+          <li><a href="https://kirinsha.booth.pm/">BOOTH</a></li>
+          <li><a href="https://ko-fi.com/kirinsha">Ko-fi</a></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
 
   <footer class="foot">
     <span>© キリン舎 / KIRINSHA</span>
