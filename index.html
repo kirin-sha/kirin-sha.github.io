@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css?v=20261222b">
+<link rel="stylesheet" href="assets/css/style.css?v=20261222c">
 </head>
 <body>
 <div class="cover"><img src="assets/img/bblp-blues.jpg" alt=""></div>
@@ -51,19 +51,23 @@
     <main class="feed" id="feed" aria-live="polite"></main>
     <aside class="side">
       <section class="box">
-        <h2>公開しているキーボード（<a id="repo-link" href="https://github.com/kirin-sha/keyboard_public">keyboard_public</a>）</h2>
-        <div id="works-list"></div>
+        <h2>キーボード <a class="h-link" id="repo-link" href="https://github.com/kirin-sha/keyboard_public">keyboard_public →</a></h2>
+        <ul class="items" id="works-list"></ul>
       </section>
       <section class="box">
-        <h2>ほかの場所</h2>
-        <ul>
-          <li><a href="https://kirinsha-keycaps.hatenablog.com/">ブログ（はてなブログ）</a></li>
-          <li><a href="https://kirinsha-report.hatenablog.com/">週報（はてなブログ）</a></li>
-          <li><a href="https://note.com/kirinsha_keycap">note</a></li>
-          <li><a href="https://kirinsha.substack.com/">Shuho（Substack・英語）</a></li>
-          <li><a href="https://note.com/kirinsha_keycap/m/m09526c05eeb2">note「キリン舎の週報: 精選版」</a></li>
-          <li><a href="https://kirinsha.booth.pm/">BOOTH</a></li>
-          <li><a href="https://ko-fi.com/kirinsha">Ko-fi</a></li>
+        <h2>ブログ・週報</h2>
+        <ul class="items">
+          <li><a class="name" href="https://kirinsha-keycaps.hatenablog.com/">ブログ</a><span class="sub">はてなブログ · 作り方やTips</span></li>
+          <li><a class="name" href="https://kirinsha-report.hatenablog.com/">週報</a><span class="sub">はてなブログ · 毎週の記録</span></li>
+          <li><a class="name" href="https://note.com/kirinsha_keycap">週報 精選版</a><span class="sub">note · <a href="https://note.com/kirinsha_keycap/m/m09526c05eeb2">マガジン</a></span></li>
+          <li><a class="name" href="https://kirinsha.substack.com/">Shuho</a><span class="sub">Substack · 英語版</span></li>
+        </ul>
+      </section>
+      <section class="box">
+        <h2>ショップ・支援</h2>
+        <ul class="items">
+          <li><a class="name" href="https://kirinsha.booth.pm/">BOOTH</a><span class="sub">キーキャップ、デスクマットなど</span></li>
+          <li><a class="name" href="https://ko-fi.com/kirinsha">Ko-fi</a><span class="sub">応援・支援</span></li>
         </ul>
       </section>
     </aside>
@@ -74,6 +78,6 @@
     <span id="updated"></span>
   </footer>
 </div>
-<script src="assets/js/main.js?v=20261222b"></script>
+<script src="assets/js/main.js?v=20261222c"></script>
 </body>
 </html>

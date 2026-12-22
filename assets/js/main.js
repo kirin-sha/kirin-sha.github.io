@@ -58,13 +58,14 @@
       if (tab && feeds?.[key]?.length) tab.hidden = false;
     });
 
-    // サイドの一覧：キーボードごとに、紹介ページ・ビルドガイド・設計データを並べる
+    // 右欄のキーボード：名前の下に、紹介ページ・ビルドガイド・設計データを並べる
     if (safeUrl(works?.repo?.url)) document.getElementById('repo-link').href = works.repo.url;
-    document.getElementById('works-list').innerHTML = keyboards.map((k) => `
-      <div class="kb">
-        <div class="kb-name">■${esc(k.name)}</div>
-        <ul>${(k.links || []).map((l) => `<li>${safeUrl(l.url) ? `<a href="${esc(l.url)}">${esc(l.title)}</a>` : esc(l.title)}</li>`).join('')}</ul>
-      </div>`).join('') || '<p class="empty">準備中です</p>';
+    const sublink = (l) => (safeUrl(l.url) ? `<a href="${esc(l.url)}">${esc(l.title)}</a>` : esc(l.title));
+    document.getElementById('works-list').innerHTML = keyboards.map((k) => {
+      const first = (k.links || []).find((l) => safeUrl(l.url));
+      const name = first ? `<a class="name" href="${esc(first.url)}">${esc(k.name)}</a>` : `<span class="name">${esc(k.name)}</span>`;
+      return `<li>${name}<span class="sub">${(k.links || []).map(sublink).join(' · ')}</span></li>`;
+    }).join('') || '<li class="empty">準備中です</li>';
 
     const latest = feeds?.weekly?.[0];
     const no = /第(\d+)回/.exec(latest?.title || '')?.[1];

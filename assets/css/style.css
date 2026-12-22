@@ -53,10 +53,12 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .box a{color:var(--link)}
 .box a:hover{text-decoration:underline}
-.kb+.kb{margin-top:10px}
-.kb-name{font-weight:700;font-size:14px}
-.kb ul{padding-left:14px;margin-top:4px}
-.kb li::before{content:"- ";color:var(--muted)}
+.box h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.box h2 .h-link{font-size:12px;font-weight:400}
+.box ul.items{gap:10px}
+.items .name{font-weight:500}
+.items .sub{display:block;font-size:12px;color:var(--muted);line-height:1.6}
+.items .sub a{color:var(--muted);text-decoration:underline;text-decoration-color:#C9C5CC;text-underline-offset:2px}
 
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;padding-top:24px}
 
