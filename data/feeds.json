@@ -1,7 +1,31 @@
 {
-  "updated": "",
+  "updated": "2026-12-22 17:59",
   "weekly": [
-    { "title": "2026.10.18-10.24（第129回）", "url": "https://kirinsha-report.hatenablog.com/entry/2026/10/25/080000", "date": "2026-10-25" }
+    {
+      "title": "2026.10.18-10.24（第129回）",
+      "url": "https://kirinsha-report.hatenablog.com/entry/2026/10/25/080000",
+      "date": "2026-10-25"
+    },
+    {
+      "title": "2026.10.11-10.17（第128回）",
+      "url": "https://kirinsha-report.hatenablog.com/entry/2026/10/18/080000",
+      "date": "2026-10-23"
+    },
+    {
+      "title": "2026.10.04-10.10（第127回）",
+      "url": "https://kirinsha-report.hatenablog.com/entry/2026/10/11/080000",
+      "date": "2026-10-11"
+    },
+    {
+      "title": "2026.09.27-10.03（第126回）",
+      "url": "https://kirinsha-report.hatenablog.com/entry/2026/10/04/080000",
+      "date": "2026-10-11"
+    },
+    {
+      "title": "2026.09.20-09.26（第125回）",
+      "url": "https://kirinsha-report.hatenablog.com/entry/2026/09/27/080000",
+      "date": "2026-09-27"
+    }
   ],
   "shuho": []
 }
