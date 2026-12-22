@@ -23,7 +23,6 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 .card h2{margin:0;font-size:16px}
 .tag{font:500 12px "JetBrains Mono",monospace;color:var(--accent)}
 .feature{grid-column:span 2}
-.diary{grid-row:span 2}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .list .date{color:var(--muted);font-size:12px;margin-left:6px}
 .sub,.note{margin:0;color:var(--muted);font-size:13px}
@@ -33,15 +32,11 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 .feature-title{font-size:20px;font-weight:700;color:var(--ink)}
 .feature a:hover .feature-title{color:var(--accent)}
 
-.x-posts{display:flex;flex-direction:column;gap:4px}
-.x-posts .twitter-tweet{margin:0 !important}
-.x-fallback{margin:0;padding:12px;background:var(--bg);border-radius:10px;color:var(--muted);font-size:13px}
 
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;padding-top:8px}
 
 @media (max-width:900px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .diary{grid-row:auto}
 }
 @media (max-width:600px){
   .wrap{padding:20px 16px}
@@ -51,6 +46,4 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
   .who h1{font-size:22px}
   .links{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}
   .links a{justify-content:center;padding:10px 0}
-  /* スマホでは キーボード → 週報 → X の順に並べる */
-  #keyboard{order:1}#weekly{order:2}#diary{order:3}#works{order:4}#english{order:5}#more-links{order:6}
 }

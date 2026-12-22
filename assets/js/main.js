@@ -36,27 +36,4 @@
     if (feeds?.updated) document.getElementById('updated').textContent = `ブログの新着: ${feeds.updated} 時点`;
   });
 
-  // Xの投稿：data/x_posts.json に書いたURLの投稿を、1件ずつ埋め込む
-  // （Xのタイムライン埋め込みは、Xにログインしていない人には表示されないため使わない）
-  const showXFallback = (msg) => {
-    const fb = document.getElementById('x-fallback');
-    fb.textContent = msg;
-    fb.hidden = false;
-  };
-  getJSON('data/x_posts.json').then((data) => {
-    const urls = (data?.posts || []).filter((u) => /^https:\/\/(x|twitter)\.com\/kirinsha_keycap\/status\/\d+/.test(u)).slice(0, 5);
-    const box = document.getElementById('x-posts');
-    if (!urls.length) {
-      showXFallback('Xでの近況は、下のリンクから見られます。');
-      return;
-    }
-    box.innerHTML = urls
-      .map((u) => `<blockquote class="twitter-tweet" data-lang="ja" data-dnt="true" data-conversation="none"><a href="${esc(u)}">Xの投稿を見る</a></blockquote>`)
-      .join('');
-    const s = document.createElement('script');
-    s.src = 'https://platform.x.com/widgets.js';
-    s.async = true;
-    s.onerror = () => showXFallback('Xの投稿を読み込めませんでした。広告ブロッカーなどで止められている場合があります。');
-    document.body.appendChild(s);
-  });
 }
