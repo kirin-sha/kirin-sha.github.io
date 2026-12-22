@@ -10,7 +10,7 @@
     ? `<a class="linkcard" href="${esc(url)}">${esc(title)}<small>${esc(host(url))}</small></a>`
     : `<div class="linkcard">${esc(title)}</div>`);
 
-  const post = ({ kind, label, date, text, image, imageAlt, title, url, pinned }) => `
+  const post = ({ kind, label, date, text, image, imageAlt, title, url, links, pinned }) => `
     <article class="post" data-k="${kind}">
       <img class="av" src="assets/img/logo.svg" alt="">
       <div class="pbody">
@@ -18,14 +18,23 @@
         <div class="pmeta"><b>キリン舎</b> · ${esc(label)}${date ? ` · ${esc(jpDate(date))}` : ''}</div>
         ${text ? `<p>${esc(text)}</p>` : ''}
         ${image ? `<img class="shot" src="${esc(image)}" alt="${esc(imageAlt)}" loading="lazy">` : ''}
-        ${linkcard(title, url)}
+        ${links ? links.map((l) => linkcard(l.title, l.url)).join('') : linkcard(title, url)}
       </div>
     </article>`;
 
   Promise.all([getJSON('data/works.json'), getJSON('data/feeds.json')]).then(([works, feeds]) => {
     const posts = [];
+    // キーボード：works.json の keyboards（公開済みのものだけ）。feature に書いたキーボードは写真つきで先頭に固定する
+    const keyboards = works?.keyboards || [];
     const f = works?.feature;
-    if (f) posts.push(post({ kind: 'kb', label: 'キーボード', text: f.desc, image: f.image, imageAlt: `${f.title}の写真`, title: `${f.title} 紹介ページ`, url: f.url, pinned: true }));
+    const kbPost = (k, pinned) => post({
+      kind: 'kb', label: 'キーボード', pinned,
+      text: pinned ? f.desc : `${k.name}の紹介ページ、ビルドガイド、設計データです。`,
+      image: pinned ? f.image : '', imageAlt: `${k.name}の写真`,
+      links: (k.links || []).map((l) => ({ title: `${k.name} ${l.title}`, url: l.url })),
+    });
+    const featured = keyboards.find((k) => f && k.name === f.keyboard);
+    if (featured) posts.push(kbPost(featured, true));
 
     // フィードごとの種類（タブの data-f）、表示名、投稿の本文
     const sources = [
@@ -39,10 +48,7 @@
       .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     dated.forEach((it) => posts.push(post(it)));
 
-    (works?.works || []).forEach((w) => {
-      if (f && w.url === f.url) return; // 固定の投稿と同じページは並べない
-      posts.push(post({ kind: 'kb', label: 'キーボード', text: w.desc, title: w.title, url: w.url }));
-    });
+    keyboards.filter((k) => k !== featured).forEach((k) => posts.push(kbPost(k, false)));
 
     const feed = document.getElementById('feed');
     feed.innerHTML = posts.join('') || '<p class="empty">投稿を読み込めませんでした。</p>';
@@ -52,12 +58,17 @@
       if (tab && feeds?.[key]?.length) tab.hidden = false;
     });
 
-    const list = document.getElementById('works-list');
-    list.innerHTML = (works?.works || []).map((w) => `<li>${safeUrl(w.url) ? `<a href="${esc(w.url)}">${esc(w.title)}</a>` : esc(w.title)}</li>`).join('') || '<li>準備中です</li>';
+    // サイドの一覧：キーボードごとに、紹介ページ・ビルドガイド・設計データを並べる
+    if (safeUrl(works?.repo?.url)) document.getElementById('repo-link').href = works.repo.url;
+    document.getElementById('works-list').innerHTML = keyboards.map((k) => `
+      <div class="kb">
+        <div class="kb-name">■${esc(k.name)}</div>
+        <ul>${(k.links || []).map((l) => `<li>${safeUrl(l.url) ? `<a href="${esc(l.url)}">${esc(l.title)}</a>` : esc(l.title)}</li>`).join('')}</ul>
+      </div>`).join('') || '<p class="empty">準備中です</p>';
 
     const latest = feeds?.weekly?.[0];
     const no = /第(\d+)回/.exec(latest?.title || '')?.[1];
-    const count = Number(works?.keyboards) || 1; // 公開キーボードの台数は works.json の keyboards に書く
+    const count = keyboards.length;
     document.getElementById('stats').innerHTML =
       (no ? `<span>週報 <b>第${esc(no)}回</b>まで</span>` : '') + `<span>公開キーボード <b>${esc(count)}</b>台</span>`;
     if (feeds?.updated) document.getElementById('updated').textContent = `ブログの新着: ${feeds.updated} 時点`;

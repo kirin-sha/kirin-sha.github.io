@@ -52,6 +52,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .box ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .box a{color:var(--link)}
 .box a:hover{text-decoration:underline}
+.kb+.kb{margin-top:10px}
+.kb-name{font-weight:700;font-size:14px}
+.kb ul{padding-left:14px;margin-top:4px}
+.kb li::before{content:"- ";color:var(--muted)}
 
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px;padding-top:24px}
 
