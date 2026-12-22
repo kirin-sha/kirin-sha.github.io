@@ -111,7 +111,9 @@ def read_booth(old_items):
         seen.add(url)
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
-        items.append({"title": title, "url": url, "date": date, "image": safe_image(thumbs[-1]) if thumbs else ""})
+        # 一覧の画像は正方形に切り抜いた縮小版（/c/300x300_…/）なので、その部分を外して元の比率の画像にする
+        image = re.sub(r"^https://booth\.pximg\.net/c/[^/]+/", "https://booth.pximg.net/", thumbs[-1]) if thumbs else ""
+        items.append({"title": title, "url": url, "date": date, "image": safe_image(image)})
     return items[:BOOTH_LIMIT]
 
 
