@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22 18:18",
+  "updated": "2026-12-22 21:32",
   "weekly": [
     {
       "title": "2026.10.18-10.24（第129回）",
@@ -25,6 +25,60 @@
       "title": "2026.09.20-09.26（第125回）",
       "url": "https://kirinsha-report.hatenablog.com/entry/2026/09/27/080000",
       "date": "2026-09-27"
+    }
+  ],
+  "blog": [
+    {
+      "title": "かんたん透明リストレストの作り方",
+      "url": "https://kirinsha-keycaps.hatenablog.com/entry/2026/08/14/080000_1",
+      "date": "2026-08-14"
+    },
+    {
+      "title": "かんたんレザーリストレストの作り方",
+      "url": "https://kirinsha-keycaps.hatenablog.com/entry/2026/08/14/080000",
+      "date": "2026-08-14"
+    },
+    {
+      "title": "SteamDeck・Booxで手放しごろ寝読書するための環境構築",
+      "url": "https://kirinsha-keycaps.hatenablog.com/entry/2026/08/11/180000",
+      "date": "2026-08-11"
+    },
+    {
+      "title": "Tips.001_タブレットやSteamDeckの充電が完全に切れて、充電も起動もしなくなったとき",
+      "url": "https://kirinsha-keycaps.hatenablog.com/entry/2026/06/23/180000",
+      "date": "2026-06-23"
+    },
+    {
+      "title": "電子書籍の司書さんの活用法",
+      "url": "https://kirinsha-keycaps.hatenablog.com/entry/2026/06/18/180000",
+      "date": "2026-06-18"
+    }
+  ],
+  "note": [
+    {
+      "title": "週報 精選版 #123「自作キーボードでのシリアルLEDの実装、電源電圧と信号電圧について」",
+      "url": "https://note.com/kirinsha_keycap/n/nbcd533573535",
+      "date": "2026-09-15"
+    },
+    {
+      "title": "週報 精選版 #122 「Naya CreateのNaya.B.Vが破産、『いぬかみっ！』訴訟 ほか」",
+      "url": "https://note.com/kirinsha_keycap/n/n1dc47f88aa13",
+      "date": "2026-09-06"
+    },
+    {
+      "title": "週報 精選版 #121 「RKJXT1F42001のセンタープッシュが自動的に押される仕様について ほか」",
+      "url": "https://note.com/kirinsha_keycap/n/n263e37d772e8",
+      "date": "2026-08-31"
+    },
+    {
+      "title": "週報 精選版 #120 「母音・子音の運指距離について考察」",
+      "url": "https://note.com/kirinsha_keycap/n/n53ff40b5f561",
+      "date": "2026-08-23"
+    },
+    {
+      "title": "週報 精選版 #119 「著作権保護期間とNuPhyの日本語配列対応」",
+      "url": "https://note.com/kirinsha_keycap/n/n37802d16b4bf",
+      "date": "2026-08-16"
     }
   ],
   "shuho": []
