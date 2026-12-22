@@ -53,7 +53,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .empty{color:var(--muted);font-size:14px;padding:12px 0}
 .feed[hidden],.shop-grid[hidden]{display:none}
 /* BOOTH：Xのメディア欄のようなタイル。商品画像は切り抜かず、元の比率のまま枠に収める */
-.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
+.shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
 .tile{display:block;aspect-ratio:3/2;background:var(--card);border:1px solid var(--line);overflow:hidden;position:relative}
 .tile img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .15s}
 .tile:hover img{opacity:.85}
@@ -86,5 +86,4 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
   .chip{justify-content:center;padding:0;font-size:13px}
   .prof h1{font-size:22px}
   .tabs button{padding:10px 10px}
-  .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
