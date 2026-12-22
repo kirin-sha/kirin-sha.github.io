@@ -15,7 +15,7 @@
 | `data/works.json` | 公開しているキーボードの一覧。キーボードごとに紹介ページ・ビルドガイド・設計データのリンクを書きます（公開済みのものだけを書きます） |
 | `data/feeds.json` | 週報、ブログ、note、Shuhoの新着。GitHub Actionsが自動で書き換えます |
 | `scripts/fetch_feeds.py` | はてなブログ（週報・ブログ）、note、Substackのフィードを読むスクリプト。読むフィードは先頭の `FEEDS` に書きます |
-| `.github/workflows/update-feeds.yml` | 上のスクリプトを6時間ごとに動かす設定 |
+| `.github/workflows/update-feeds.yml` | 週報・ブログ・note・Substackの新着を週1回（月曜9時）読む設定。SubstackはGitHubからの読み込みを断るため、[RSS2JSON](https://rss2json.com/)（鍵・登録なし）を通して読みます |
 
 ## よくある変更
 

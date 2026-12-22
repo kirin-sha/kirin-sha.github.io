@@ -1,10 +1,14 @@
 """週報・メインブログ（はてなブログ）、note、Substackのフィードを読み、data/feeds.json に書き出す。
-GitHub Actions（.github/workflows/update-feeds.yml）から1日4回実行される。
+.github/workflows/update-feeds.yml から週1回（月曜9時）実行される。
+Substackは GitHub のサーバーからの読み込みを断るため、読めないときは RSS2JSON（鍵なし）を通して読む。
 標準ライブラリだけで動く。
 """
+import argparse
+import html
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
@@ -17,8 +21,9 @@ FEEDS = {
     "note": "https://note.com/kirinsha_keycap/rss",
     "shuho": "https://kirinsha.substack.com/feed",
 }
-# /feed が読めないときに試すSubstackの記事一覧（JSON）
-SUBSTACK_ARCHIVE = "https://kirinsha.substack.com/api/v1/archive?sort=new&limit=5"
+# Substackの /feed が読めないときに通す中継（https://rss2json.com/docs）
+RELAY = "https://api.rss2json.com/v1/api.json?rss_url="
+SUBSTACK_PREFIX = "https://kirinsha.substack.com/"
 LIMIT = 5
 OUT = Path(__file__).resolve().parent.parent / "data" / "feeds.json"
 JST = timezone(timedelta(hours=9))
@@ -45,15 +50,20 @@ def fetch(url):
         return res.read()
 
 
-def read_substack_archive(url):
+def read_via_relay(feed_url):
+    """RSS2JSON を通してフィードを読む。タイトル・リンク・日付だけを文字として取り出す。"""
+    data = json.loads(fetch(RELAY + urllib.parse.quote(feed_url, safe="")))
+    if data.get("status") != "ok":
+        raise RuntimeError(data.get("message") or "RSS2JSON がエラーを返しました")
     items = []
-    for p in json.loads(fetch(url)):
-        items.append({
-            "title": (p.get("title") or "").strip(),
-            "url": (p.get("canonical_url") or "").strip(),
-            "date": parse_date(p.get("post_date")),
-        })
-    return [it for it in items if it["title"] and it["url"].startswith("https://")][:LIMIT]
+    for i in data.get("items") or []:
+        title = html.unescape(re.sub(r"<[^>]+>", "", i.get("title") or "")).strip()
+        link = (i.get("link") or "").strip()
+        pub = (i.get("pubDate") or "").strip()
+        date = parse_date(pub.replace(" ", "T") + "+00:00") if pub else ""
+        if title and link.startswith(SUBSTACK_PREFIX):  # Substackの記事のURLだけを残す
+            items.append({"title": title, "url": link, "date": date})
+    return items[:LIMIT]
 
 
 def read_feed(url):
@@ -84,22 +94,31 @@ def read_feed(url):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", choices=sorted(FEEDS), help="このフィードだけを読む")
+    args = ap.parse_args()
+    keys = [args.only] if args.only else list(FEEDS)
+
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     data = {"updated": old.get("updated", "")}
+    for key in FEEDS:  # 今回読まないフィードは前回の内容を残す
+        data[key] = old.get(key, [])
     changed = False
-    for key, url in FEEDS.items():
+    for key in keys:
+        url = FEEDS[key]
+        items = None
         try:
             items = read_feed(url)
         except Exception as e:
-            items = None
             print(f"{key}: 読み込めませんでした ({e})", file=sys.stderr)
             if key == "shuho":
                 try:
-                    items = read_substack_archive(SUBSTACK_ARCHIVE)
+                    items = read_via_relay(url)
+                    print(f"{key}: RSS2JSON 経由で {len(items)} 件読みました")
                 except Exception as e2:
-                    print(f"{key}: 記事一覧も読み込めませんでした ({e2})", file=sys.stderr)
-        if items is None:  # 読めなかったフィードは前回の内容を残す
-            items = old.get(key, [])
+                    print(f"{key}: RSS2JSON 経由でも読み込めませんでした ({e2})", file=sys.stderr)
+        if not items:  # 読めなかった、または0件のときは前回の内容を残す
+            continue
         data[key] = items
         if items != old.get(key):
             changed = True
