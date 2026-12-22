@@ -49,6 +49,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .linkcard .thumb{width:72px;height:72px;object-fit:cover;border-radius:8px;flex:none;background:var(--bg)}
 .lc-text{min-width:0}
 .empty{color:var(--muted);font-size:14px;padding:12px 0}
+.feed[hidden],.shop-grid[hidden]{display:none}
+/* BOOTH：Xのメディア欄のような3列のタイル */
+.shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:16px;overflow:hidden}
+.tile{display:block;aspect-ratio:1/1;background:var(--card);border:1px solid var(--line);overflow:hidden;position:relative}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .15s}
+.tile:hover img{opacity:.85}
+.tile span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:12px;color:var(--muted)}
 
 .side{display:flex;flex-direction:column;gap:12px}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}

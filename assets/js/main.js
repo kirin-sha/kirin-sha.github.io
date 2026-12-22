@@ -38,13 +38,12 @@
     const featured = keyboards.find((k) => f && k.name === f.keyboard);
     if (featured) posts.push(kbPost(featured, true));
 
-    // フィードごとの種類（タブの data-f）、表示名、投稿の本文。日付のないもの（BOOTHの既存の商品）は後ろに並ぶ
+    // フィードごとの種類（タブの data-f）、表示名、投稿の本文
     const sources = [
       ['weekly', 'wk', '週報', '週報を更新しました。'],
       ['blog', 'blog', 'ブログ', 'ブログを更新しました。'],
       ['note', 'note', 'note', 'noteを更新しました。'],
       ['shuho', 'en', 'Shuho', 'Shuho（英語版）を更新しました。'],
-      ['booth', 'shop', 'BOOTH', 'BOOTHで販売しています。'],
     ];
     const dated = sources
       .flatMap(([key, kind, label, text]) => (feeds?.[key] || []).slice(0, 5).map((it) => ({ kind, label, text, title: it.title, url: it.url, date: it.date, thumbImg: it.image })))
@@ -59,6 +58,19 @@
       img.closest('.linkcard')?.classList.remove('has-thumb');
       img.remove();
     }));
+    // BOOTH：Xのメディア欄のように、商品画像を3列のタイルで並べる（BOOTHのタブを押したときだけ表示）
+    const booth = (feeds?.booth || []).filter((it) => safeUrl(it.url));
+    document.getElementById('shop-grid').innerHTML = booth.map((it) => `
+      <a class="tile" href="${esc(it.url)}" title="${esc(it.title)}">${safeUrl(it.image)
+        ? `<img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" decoding="async">`
+        : `<span>${esc(it.title)}</span>`}</a>`).join('');
+    document.querySelectorAll('#shop-grid img').forEach((img) => img.addEventListener('error', () => {
+      const span = document.createElement('span');
+      span.textContent = img.alt;
+      img.replaceWith(span);
+    }));
+    if (booth.length) document.querySelector('.tabs [data-f="shop"]').hidden = false;
+
     // 投稿があるフィードのタブだけを表示する
     sources.forEach(([key, kind]) => {
       const tab = document.querySelector(`.tabs [data-f="${kind}"]`);
@@ -86,6 +98,9 @@
   const tabs = document.querySelectorAll('.tabs button');
   tabs.forEach((b) => b.addEventListener('click', () => {
     tabs.forEach((x) => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+    const shop = b.dataset.f === 'shop';
+    document.getElementById('feed').hidden = shop;
+    document.getElementById('shop-grid').hidden = !shop;
     document.querySelectorAll('.post').forEach((p) => { p.hidden = !(b.dataset.f === 'all' || p.dataset.k === b.dataset.f); });
   }));
 }

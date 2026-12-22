@@ -33,6 +33,7 @@ BOOTH_THUMB_RE = re.compile(r'"thumbnail_image_urls":\["(https://booth\.pximg\.n
 RELAY = "https://api.rss2json.com/v1/api.json?rss_url="
 SUBSTACK_PREFIX = "https://kirinsha.substack.com/"
 LIMIT = 5
+BOOTH_LIMIT = 12  # BOOTHは画像を3列のタイルで並べるので、4段分を取る
 OUT = Path(__file__).resolve().parent.parent / "data" / "feeds.json"
 JST = timezone(timedelta(hours=9))
 ATOM = "{http://www.w3.org/2005/Atom}"
@@ -111,7 +112,7 @@ def read_booth(old_items):
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
         items.append({"title": title, "url": url, "date": date, "image": safe_image(thumbs[-1]) if thumbs else ""})
-    return items[:LIMIT]
+    return items[:BOOTH_LIMIT]
 
 
 def read_feed(url):
@@ -125,6 +126,14 @@ def read_feed(url):
                     link = l.get("href", "")
                 elif l.get("rel") == "enclosure" and (l.get("type") or "").startswith("image/"):
                     image = image or safe_image(l.get("href"))
+            if not image:  # 見出し画像の指定がない記事は、本文の最初の画像を使う
+                for tag in ("content", "summary"):
+                    for src in re.findall(r'<img[^>]+src="([^"]+)"', html.unescape(e.findtext(ATOM + tag) or "")):
+                        image = safe_image(src)
+                        if image:
+                            break
+                    if image:
+                        break
             # はてなブログは記事のURLに公開日が入っているので、それを使う（更新日に引きずられない）
             m = re.search(r"/entry/(\d{4})/(\d{2})/(\d{2})/", link)
             date = f"{m[1]}-{m[2]}-{m[3]}" if m else parse_date(e.findtext(ATOM + "published") or e.findtext(ATOM + "updated"))
