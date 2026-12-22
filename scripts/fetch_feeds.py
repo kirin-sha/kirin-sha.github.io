@@ -84,6 +84,10 @@ def read_booth(old_items):
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
         items.append({"title": title, "url": url, "date": date})
+    if not items:  # 読み取れなかったときの手がかりをログに出す
+        print(f"booth: ページ {len(page)} 文字", file=sys.stderr)
+        for m in list(re.finditer(r"items/\d+", page))[:3]:
+            print("booth: " + page[max(0, m.start() - 160):m.end() + 160].replace("\n", " "), file=sys.stderr)
     return items[:LIMIT]
 
 
