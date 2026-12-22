@@ -26,7 +26,8 @@ FEEDS = {
 BOOTH_ITEMS = "https://kirinsha.booth.pm/items"
 # 一覧ページは商品の情報をJSONでページに埋め込んでいるので、そこから商品のURLと名前を取る
 BOOTH_URL_RE = re.compile(r'"shop_item_url":"(https://kirinsha\.booth\.pm/items/\d+)"')
-BOOTH_NAME_RE = re.compile(r'"product_name":"((?:[^"\\]|\\.)*)"')
+# 商品の名前は shop_item_url より前の "name":"…","price": にある（product_name は途中で切れている）
+BOOTH_NAME_RE = re.compile(r'"name":"((?:[^"\\]|\\.)*)","price":')
 # Substackの /feed が読めないときに通す中継（https://rss2json.com/docs）
 RELAY = "https://api.rss2json.com/v1/api.json?rss_url="
 SUBSTACK_PREFIX = "https://kirinsha.substack.com/"
@@ -81,20 +82,16 @@ def read_booth(old_items):
     text = html.unescape(page)
     for m in BOOTH_URL_RE.finditer(text):
         url = m.group(1)
-        n = BOOTH_NAME_RE.search(text, m.end(), m.end() + 3000)
-        if not n or url in seen:
+        names = BOOTH_NAME_RE.findall(text, max(0, m.start() - 4000), m.start())
+        if not names or url in seen:
             continue
-        title = json.loads('"' + n.group(1) + '"').strip()
+        title = json.loads('"' + names[-1] + '"').strip()
         if not title:
             continue
         seen.add(url)
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
         items.append({"title": title, "url": url, "date": date})
-    # 商品名の周りのキーをログに出す（長い名前の取り方を調べるため）
-    m = BOOTH_URL_RE.search(text)
-    if m:
-        print("booth: " + text[max(0, m.start() - 900):m.start()].replace("\n", " "), file=sys.stderr)
     return items[:LIMIT]
 
 
