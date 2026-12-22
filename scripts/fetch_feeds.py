@@ -91,6 +91,10 @@ def read_booth(old_items):
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
         items.append({"title": title, "url": url, "date": date})
+    # 商品名の周りのキーをログに出す（長い名前の取り方を調べるため）
+    m = BOOTH_URL_RE.search(text)
+    if m:
+        print("booth: " + text[max(0, m.start() - 900):m.start()].replace("\n", " "), file=sys.stderr)
     return items[:LIMIT]
 
 
