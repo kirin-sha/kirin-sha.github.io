@@ -13,6 +13,7 @@
 | `assets/js/main.js` | `data/` のJSONを読んでカードに表示します |
 | `assets/img/logo.svg` | 仮のロゴ。本物のロゴに差し替えます |
 | `data/works.json` | 公開しているキーボードの一覧。手で書き換えます（公開済みのものだけを書きます） |
+| `data/x_posts.json` | HPに埋め込むXの投稿のURL。手で書き換えます |
 | `data/feeds.json` | 週報とShuhoの新着。GitHub Actionsが自動で書き換えます |
 | `scripts/fetch_feeds.py` | はてなブログとSubstackのフィードを読むスクリプト |
 | `.github/workflows/update-feeds.yml` | 上のスクリプトを6時間ごとに動かす設定 |
@@ -26,8 +27,17 @@
 
 ## Xの投稿
 
-Xの公式の埋め込み（`widgets.js`）で、最新3件を表示しています。件数は `index.html` の `data-tweet-limit` で変えられます（1〜20）。
-広告ブロッカーなどで埋め込みが止められたときは、8秒後に「Xで見る」の案内に切り替わります。
+HPに載せたいXの投稿のURLを、`data/x_posts.json` の `posts` に書きます（上から5件まで表示されます）。
+
+```json
+{
+  "posts": [
+    "https://x.com/kirinsha_keycap/status/1234567890123456789"
+  ]
+}
+```
+
+Xの公式のタイムライン埋め込みは、Xにログインしていない人には表示されないため使っていません。1件ずつの投稿の埋め込みは、ログインしていない人にも表示されます。
 
 ## 手元で確認する
 

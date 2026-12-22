@@ -3,6 +3,7 @@ GitHub Actions（.github/workflows/update-feeds.yml）から1日4回実行され
 標準ライブラリだけで動く。
 """
 import json
+import re
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -45,10 +46,13 @@ def read_feed(url):
             for l in e.findall(ATOM + "link"):
                 if l.get("rel", "alternate") == "alternate":
                     link = l.get("href", "")
+            # はてなブログは記事のURLに公開日が入っているので、それを使う（更新日に引きずられない）
+            m = re.search(r"/entry/(\d{4})/(\d{2})/(\d{2})/", link)
+            date = f"{m[1]}-{m[2]}-{m[3]}" if m else parse_date(e.findtext(ATOM + "published") or e.findtext(ATOM + "updated"))
             items.append({
                 "title": (e.findtext(ATOM + "title") or "").strip(),
                 "url": link,
-                "date": parse_date(e.findtext(ATOM + "published") or e.findtext(ATOM + "updated")),
+                "date": date,
             })
     else:  # RSS 2.0（Substack）
         for i in root.iter("item"):
