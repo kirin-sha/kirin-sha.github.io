@@ -1,4 +1,4 @@
-"""はてなブログとSubstackのフィードを読み、data/feeds.json に書き出す。
+"""週報・メインブログ（はてなブログ）、note、Substackのフィードを読み、data/feeds.json に書き出す。
 GitHub Actions（.github/workflows/update-feeds.yml）から1日4回実行される。
 標準ライブラリだけで動く。
 """
@@ -13,8 +13,12 @@ from pathlib import Path
 
 FEEDS = {
     "weekly": "https://kirinsha-report.hatenablog.com/feed",
+    "blog": "https://kirinsha-keycaps.hatenablog.com/feed",
+    "note": "https://note.com/kirinsha_keycap/rss",
     "shuho": "https://kirinsha.substack.com/feed",
 }
+# /feed が読めないときに試すSubstackの記事一覧（JSON）
+SUBSTACK_ARCHIVE = "https://kirinsha.substack.com/api/v1/archive?sort=new&limit=5"
 LIMIT = 5
 OUT = Path(__file__).resolve().parent.parent / "data" / "feeds.json"
 JST = timezone(timedelta(hours=9))
@@ -35,10 +39,25 @@ def parse_date(text):
     return d.astimezone(JST).strftime("%Y-%m-%d")
 
 
-def read_feed(url):
+def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "kirin-sha.github.io feed updater"})
     with urllib.request.urlopen(req, timeout=30) as res:
-        root = ET.fromstring(res.read())
+        return res.read()
+
+
+def read_substack_archive(url):
+    items = []
+    for p in json.loads(fetch(url)):
+        items.append({
+            "title": (p.get("title") or "").strip(),
+            "url": (p.get("canonical_url") or "").strip(),
+            "date": parse_date(p.get("post_date")),
+        })
+    return [it for it in items if it["title"] and it["url"].startswith("https://")][:LIMIT]
+
+
+def read_feed(url):
+    root = ET.fromstring(fetch(url))
     items = []
     if root.tag == ATOM + "feed":  # Atom（はてなブログの /feed）
         for e in root.findall(ATOM + "entry"):
@@ -54,7 +73,7 @@ def read_feed(url):
                 "url": link,
                 "date": date,
             })
-    else:  # RSS 2.0（Substack）
+    else:  # RSS 2.0（note、Substack）
         for i in root.iter("item"):
             items.append({
                 "title": (i.findtext("title") or "").strip(),
@@ -71,8 +90,15 @@ def main():
     for key, url in FEEDS.items():
         try:
             items = read_feed(url)
-        except Exception as e:  # 読めなかったフィードは前回の内容を残す
+        except Exception as e:
+            items = None
             print(f"{key}: 読み込めませんでした ({e})", file=sys.stderr)
+            if key == "shuho":
+                try:
+                    items = read_substack_archive(SUBSTACK_ARCHIVE)
+                except Exception as e2:
+                    print(f"{key}: 記事一覧も読み込めませんでした ({e2})", file=sys.stderr)
+        if items is None:  # 読めなかったフィードは前回の内容を残す
             items = old.get(key, [])
         data[key] = items
         if items != old.get(key):

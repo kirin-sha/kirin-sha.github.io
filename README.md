@@ -13,8 +13,8 @@
 | `assets/js/main.js` | `data/` のJSONを読んで、キーボードと週報を投稿の形で並べます |
 | `assets/img/logo.svg` | キリン舎のロゴ |
 | `data/works.json` | 公開しているキーボードの一覧と台数（`keyboards`）。手で書き換えます（公開済みのものだけを書きます） |
-| `data/feeds.json` | 週報とShuhoの新着。GitHub Actionsが自動で書き換えます |
-| `scripts/fetch_feeds.py` | はてなブログとSubstackのフィードを読むスクリプト |
+| `data/feeds.json` | 週報、ブログ、note、Shuhoの新着。GitHub Actionsが自動で書き換えます |
+| `scripts/fetch_feeds.py` | はてなブログ（週報・ブログ）、note、Substackのフィードを読むスクリプト。読むフィードは先頭の `FEEDS` に書きます |
 | `.github/workflows/update-feeds.yml` | 上のスクリプトを6時間ごとに動かす設定 |
 
 ## よくある変更

@@ -27,10 +27,16 @@
     const f = works?.feature;
     if (f) posts.push(post({ kind: 'kb', label: 'キーボード', text: f.desc, image: f.image, imageAlt: `${f.title}の写真`, title: `${f.title} 紹介ページ`, url: f.url, pinned: true }));
 
-    const dated = [
-      ...(feeds?.weekly || []).slice(0, 5).map((it) => ({ kind: 'wk', label: '週報', text: '週報を更新しました。', ...it })),
-      ...(feeds?.shuho || []).slice(0, 3).map((it) => ({ kind: 'en', label: 'Shuho', text: 'Shuho（英語版）を更新しました。', ...it })),
-    ].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    // フィードごとの種類（タブの data-f）、表示名、投稿の本文
+    const sources = [
+      ['weekly', 'wk', '週報', '週報を更新しました。'],
+      ['blog', 'blog', 'ブログ', 'ブログを更新しました。'],
+      ['note', 'note', 'note', 'noteを更新しました。'],
+      ['shuho', 'en', 'Shuho', 'Shuho（英語版）を更新しました。'],
+    ];
+    const dated = sources
+      .flatMap(([key, kind, label, text]) => (feeds?.[key] || []).slice(0, 5).map((it) => ({ kind, label, text, ...it })))
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
     dated.forEach((it) => posts.push(post(it)));
 
     (works?.works || []).forEach((w) => {
@@ -40,7 +46,11 @@
 
     const feed = document.getElementById('feed');
     feed.innerHTML = posts.join('') || '<p class="empty">投稿を読み込めませんでした。</p>';
-    if (feeds?.shuho?.length) document.querySelector('.tabs [data-f="en"]').hidden = false;
+    // 投稿があるフィードのタブだけを表示する
+    sources.forEach(([key, kind]) => {
+      const tab = document.querySelector(`.tabs [data-f="${kind}"]`);
+      if (tab && feeds?.[key]?.length) tab.hidden = false;
+    });
 
     const list = document.getElementById('works-list');
     list.innerHTML = (works?.works || []).map((w) => `<li>${safeUrl(w.url) ? `<a href="${esc(w.url)}">${esc(w.title)}</a>` : esc(w.title)}</li>`).join('') || '<li>準備中です</li>';
