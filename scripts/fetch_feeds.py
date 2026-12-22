@@ -24,7 +24,9 @@ FEEDS = {
     "shuho": "https://kirinsha.substack.com/feed",
 }
 BOOTH_ITEMS = "https://kirinsha.booth.pm/items"
-BOOTH_ITEM_RE = re.compile(r'<a[^>]+href="(https://kirinsha\.booth\.pm/items/(\d+))"[^>]*>(.*?)</a>', re.S)
+# 一覧ページは商品の情報をJSONでページに埋め込んでいるので、そこから商品のURLと名前を取る
+BOOTH_URL_RE = re.compile(r'"shop_item_url":"(https://kirinsha\.booth\.pm/items/\d+)"')
+BOOTH_NAME_RE = re.compile(r'"product_name":"((?:[^"\\]|\\.)*)"')
 # Substackの /feed が読めないときに通す中継（https://rss2json.com/docs）
 RELAY = "https://api.rss2json.com/v1/api.json?rss_url="
 SUBSTACK_PREFIX = "https://kirinsha.substack.com/"
@@ -76,18 +78,19 @@ def read_booth(old_items):
     known = {it["url"]: it.get("date", "") for it in old_items}
     today = datetime.now(JST).strftime("%Y-%m-%d")
     items, seen = [], set()
-    for url, _id, inner in BOOTH_ITEM_RE.findall(page):
-        title = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
-        if not title or url in seen:
+    text = html.unescape(page)
+    for m in BOOTH_URL_RE.finditer(text):
+        url = m.group(1)
+        n = BOOTH_NAME_RE.search(text, m.end(), m.end() + 3000)
+        if not n or url in seen:
+            continue
+        title = json.loads('"' + n.group(1) + '"').strip()
+        if not title:
             continue
         seen.add(url)
         # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
         date = known.get(url, today if old_items else "")
         items.append({"title": title, "url": url, "date": date})
-    if not items:  # 読み取れなかったときの手がかりをログに出す
-        print(f"booth: ページ {len(page)} 文字", file=sys.stderr)
-        for m in list(re.finditer(r"items/\d+", page))[:3]:
-            print("booth: " + page[max(0, m.start() - 160):m.end() + 160].replace("\n", " "), file=sys.stderr)
     return items[:LIMIT]
 
 
