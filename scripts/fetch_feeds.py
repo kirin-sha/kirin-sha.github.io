@@ -1,6 +1,8 @@
-"""週報・メインブログ（はてなブログ）、note、Substackのフィードを読み、data/feeds.json に書き出す。
+"""週報・メインブログ（はてなブログ）、note、Substackのフィード、BOOTHの商品一覧を読み、data/feeds.json に書き出す。
 .github/workflows/update-feeds.yml から週1回（月曜9時）実行される。
 Substackは GitHub のサーバーからの読み込みを断るため、読めないときは RSS2JSON（鍵なし）を通して読む。
+BOOTHには公開のフィードがないため、ショップの商品一覧の1ページ目だけを読み、商品名とリンクを取り出す。
+BOOTHの一覧には出品日が出ないので、前回の一覧になかった商品にだけ、見つけた日を日付として付ける。
 標準ライブラリだけで動く。
 """
 import argparse
@@ -21,6 +23,8 @@ FEEDS = {
     "note": "https://note.com/kirinsha_keycap/rss",
     "shuho": "https://kirinsha.substack.com/feed",
 }
+BOOTH_ITEMS = "https://kirinsha.booth.pm/items"
+BOOTH_ITEM_RE = re.compile(r'<a[^>]+href="(https://kirinsha\.booth\.pm/items/(\d+))"[^>]*>(.*?)</a>', re.S)
 # Substackの /feed が読めないときに通す中継（https://rss2json.com/docs）
 RELAY = "https://api.rss2json.com/v1/api.json?rss_url="
 SUBSTACK_PREFIX = "https://kirinsha.substack.com/"
@@ -66,6 +70,23 @@ def read_via_relay(feed_url):
     return items[:LIMIT]
 
 
+def read_booth(old_items):
+    """BOOTHの商品一覧（1ページ目）から、商品名とリンクを新しい順に取り出す。"""
+    page = fetch(BOOTH_ITEMS).decode("utf-8", "replace")
+    known = {it["url"]: it.get("date", "") for it in old_items}
+    today = datetime.now(JST).strftime("%Y-%m-%d")
+    items, seen = [], set()
+    for url, _id, inner in BOOTH_ITEM_RE.findall(page):
+        title = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+        if not title or url in seen:
+            continue
+        seen.add(url)
+        # 前回の一覧があり、そこになかった商品だけを新着として今日の日付にする
+        date = known.get(url, today if old_items else "")
+        items.append({"title": title, "url": url, "date": date})
+    return items[:LIMIT]
+
+
 def read_feed(url):
     root = ET.fromstring(fetch(url))
     items = []
@@ -95,13 +116,13 @@ def read_feed(url):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=sorted(FEEDS), help="このフィードだけを読む")
+    ap.add_argument("--only", choices=sorted([*FEEDS, "booth"]), help="これだけを読む")
     args = ap.parse_args()
-    keys = [args.only] if args.only else list(FEEDS)
+    keys = [args.only] if args.only in FEEDS else ([] if args.only else list(FEEDS))
 
     old = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     data = {"updated": old.get("updated", "")}
-    for key in FEEDS:  # 今回読まないフィードは前回の内容を残す
+    for key in [*FEEDS, "booth"]:  # 今回読まないものは前回の内容を残す
         data[key] = old.get(key, [])
     changed = False
     for key in keys:
@@ -122,6 +143,16 @@ def main():
         data[key] = items
         if items != old.get(key):
             changed = True
+    if not args.only or args.only == "booth":
+        try:
+            booth = read_booth(old.get("booth", []))
+            print(f"booth: {len(booth)} 件読みました")
+            if booth:
+                if booth != old.get("booth"):
+                    changed = True
+                data["booth"] = booth
+        except Exception as e:
+            print(f"booth: 読み込めませんでした ({e})", file=sys.stderr)
     if changed:
         data["updated"] = datetime.now(JST).strftime("%Y-%m-%d %H:%M")
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

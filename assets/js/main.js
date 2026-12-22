@@ -36,12 +36,13 @@
     const featured = keyboards.find((k) => f && k.name === f.keyboard);
     if (featured) posts.push(kbPost(featured, true));
 
-    // フィードごとの種類（タブの data-f）、表示名、投稿の本文
+    // フィードごとの種類（タブの data-f）、表示名、投稿の本文。日付のないもの（BOOTHの既存の商品）は後ろに並ぶ
     const sources = [
       ['weekly', 'wk', '週報', '週報を更新しました。'],
       ['blog', 'blog', 'ブログ', 'ブログを更新しました。'],
       ['note', 'note', 'note', 'noteを更新しました。'],
       ['shuho', 'en', 'Shuho', 'Shuho（英語版）を更新しました。'],
+      ['booth', 'shop', 'BOOTH', 'BOOTHで販売しています。'],
     ];
     const dated = sources
       .flatMap(([key, kind, label, text]) => (feeds?.[key] || []).slice(0, 5).map((it) => ({ kind, label, text, ...it })))
