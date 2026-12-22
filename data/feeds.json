@@ -81,5 +81,21 @@
       "date": "2026-08-16"
     }
   ],
-  "shuho": []
+  "shuho": [
+    {
+      "title": "Shuho #3: Dec 24–30, 2023",
+      "url": "https://kirinsha.substack.com/p/shuho-3-dec-24-30-2023",
+      "date": "2026-11-23"
+    },
+    {
+      "title": "Shuho #2: Dec 17–23, 2023",
+      "url": "https://kirinsha.substack.com/p/shuho-2-dec-17-23-2023",
+      "date": "2026-11-23"
+    },
+    {
+      "title": "Shuho #1: Dec 10–16, 2023",
+      "url": "https://kirinsha.substack.com/p/shuho-1-dec-10-16-2023",
+      "date": "2026-11-23"
+    }
+  ]
 }
