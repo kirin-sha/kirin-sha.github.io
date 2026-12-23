@@ -25,9 +25,14 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .stats{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
 .stats b{color:var(--ink)}
 
-.tabs{display:flex;gap:4px;margin-top:18px;border-bottom:1px solid var(--line2);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.tabs-wrap{position:relative;margin-top:18px}
+/* 右端を薄くして、横にずらすと続きのタブがあることを示す */
+.tabs-wrap::after{content:"";position:absolute;right:0;top:0;bottom:1px;width:32px;background:linear-gradient(to right,rgba(245,243,246,0),var(--bg));pointer-events:none}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line2);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{appearance:none;background:none;border:0;font:inherit;font-size:14px;padding:10px 14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tabs button{appearance:none;background:none;border:0;font:inherit;font-size:14px;padding:10px 14px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px;position:relative;flex:none}
+/* スマホでタブの区切りが分かるように、タブの間に縦線を入れる */
+.tabs button+button::before{content:"";position:absolute;left:0;top:50%;height:14px;margin-top:-8px;border-left:1px solid #C9C2CC}
 .tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;border-color:var(--coral)}
 .tabs button[hidden]{display:none}
 
@@ -87,5 +92,5 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
   .chips{margin-left:0;width:100%;padding-bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
   .chip{justify-content:center;padding:0;font-size:13px}
   .prof h1{font-size:22px}
-  .tabs button{padding:10px 10px}
+  .tabs button{padding:10px 14px}
 }
