@@ -63,7 +63,9 @@
     document.getElementById('shop-grid').innerHTML = booth.map((it) => `
       <a class="tile" href="${esc(it.url)}" title="${esc(it.title)}">${safeUrl(it.image)
         ? `<img src="${esc(it.image)}" alt="${esc(it.title)}" loading="lazy" decoding="async">`
-        : `<span>${esc(it.title)}</span>`}</a>`).join('');
+        : `<span>${esc(it.title)}</span>`}</a>`).join('')
+      // HPに出すのは新しい12件だけなので、最後にBOOTHのショップの商品一覧へのリンクを置く
+      + (booth.length ? '<a class="tile-more" href="https://kirinsha.booth.pm/items">ほかの商品もBOOTHで見る →</a>' : '');
     document.querySelectorAll('#shop-grid img').forEach((img) => img.addEventListener('error', () => {
       const span = document.createElement('span');
       span.textContent = img.alt;

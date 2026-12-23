@@ -57,6 +57,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--coral);outline-offs
 .tile{display:block;aspect-ratio:3/2;background:var(--card);border:1px solid var(--line);overflow:hidden;position:relative}
 .tile img{width:100%;height:100%;object-fit:contain;display:block;transition:opacity .15s}
 .tile:hover img{opacity:.85}
+.tile-more{grid-column:1/-1;display:block;padding:14px 16px;text-align:center;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--link)}
+.tile-more:hover{background:#FFF7F8}
 .tile span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:12px;color:var(--muted)}
 
 .side{display:flex;flex-direction:column;gap:12px}
