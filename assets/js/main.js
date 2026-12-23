@@ -39,11 +39,12 @@
     if (featured) posts.push(kbPost(featured, true));
 
     // フィードごとの種類（タブの data-f）、表示名、投稿の本文
+    // noteは週報の精選版、Shuhoは週報の英語版なので、週報のタブにまとめる。どのサイトかは表示名で分かる
     const sources = [
       ['weekly', 'wk', '週報', '週報を更新しました。'],
       ['blog', 'blog', 'ブログ', 'ブログを更新しました。'],
-      ['note', 'note', 'note', 'noteを更新しました。'],
-      ['shuho', 'en', 'Shuho', 'Shuho（英語版）を更新しました。'],
+      ['note', 'wk', 'note', 'noteを更新しました。'],
+      ['shuho', 'wk', 'Shuho', 'Shuho（英語版）を更新しました。'],
     ];
     const dated = sources
       .flatMap(([key, kind, label, text]) => (feeds?.[key] || []).slice(0, 5).map((it) => ({ kind, label, text, title: it.title, url: it.url, date: it.date, thumbImg: it.image })))
